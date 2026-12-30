@@ -1,0 +1,42 @@
+version: "2"
+
+run:
+  allow-parallel-runners: true
+
+linters:
+  enable:
+    - depguard
+    - errorlint
+  settings:
+    depguard:
+      rules:
+        domain:
+          files: ["**/internal/domain/**"]
+          deny:
+            - pkg: calculator/internal/service
+              desc: "domain must not import service; pass the value in as an argument"
+            - pkg: calculator/internal/transport
+              desc: "domain must not import transport; return a domain error and map it to a status in transport"
+        service:
+          files: ["**/internal/service/**"]
+          deny:
+            - pkg: calculator/internal/transport
+              desc: "service must not import transport; return an error and let transport handle it"
+        http:
+          files: ["!**/internal/transport/**"]
+          deny:
+            - pkg: net/http
+              desc: "only transport may import net/http; move the HTTP code to internal/transport"
+        decimal:
+          files: ["!**/internal/domain/**"]
+          deny:
+            - pkg: github.com/cockroachdb/apd
+              desc: "only domain may import apd; use domain.Number instead"
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
