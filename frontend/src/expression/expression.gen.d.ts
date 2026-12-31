@@ -200,9 +200,9 @@ export declare const parse: typeof ParseFunction;
 declare function ParseFunction<Options extends ParseOptions<"Start">>(
   input: string,
   options?: Options,
-): { kind: "number"; value: string };
+): import("./types").Expression;
 
 declare function ParseFunction<Options extends ParseOptions<StartRuleNames>>(
   input: string,
   options?: Options,
-): { kind: "number"; value: string };
+): import("./types").Expression;

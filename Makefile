@@ -39,8 +39,9 @@ check-parser:
 test: ## Go tests with the race detector, plus Vitest
 	@$(MAKE) --no-print-directory --keep-going --jobs=2 --output-sync=target test-go test-web
 
+# -count=1 skips the cache: Go does not notice changes in contract/, which is outside its module.
 test-go:
-	cd backend && go test -race ./...
+	cd backend && go test -race -count=1 ./...
 
 test-web:
 	$(FRONTEND) test

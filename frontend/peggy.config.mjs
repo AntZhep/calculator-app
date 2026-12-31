@@ -5,5 +5,5 @@ export default {
   // Without the cache, nested parentheses take exponential time to parse.
   cache: true,
   dts: true,
-  returnTypes: { Start: '{ kind: "number"; value: string }' },
+  returnTypes: { Start: 'import("./types").Expression' },
 };

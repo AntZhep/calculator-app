@@ -75,7 +75,9 @@ cost of inputs such as `9^999999999999` and keeps every result displayable: `Int
 
 The API returns the exact result and the frontend shows 12 significant digits, so `1/3*3` shows `1`.
 
-Known limit: `1/3*3-1` gives `-1E-34`, not `0`. It is shown as it is and documented in the README.
+Known limit: `1/3*3-1` is not `0`. The API returns it plainly, as section 3 requires:
+`-0.0000000000000000000000000000000001`. The screen shows `−1E-34`, by the display rule in section 5.4.
+The README documents this.
 
 ### 2.4 Where each check runs
 
@@ -133,6 +135,9 @@ valid operand**, because results feed the next call.
 
 A result is written plainly (`"-10"`, not `"-1E+1"`) when that takes at most 34 digits, not counting a
 lone zero before the point. Otherwise it uses an exponent: `"1E+34"`.
+
+The ±300 limit applies to the exponent in scientific notation, however the number is written: `0.1e301` is
+valid, `10e300` is not. Zero follows the same rule, so `0e301` is not valid.
 
 | Code | Status | When |
 |---|---|---|
@@ -236,12 +241,14 @@ Power
 
 Signed = [-−] _ node:Signed { return negate(node); } / Primary
 
+// Peggy reports a failed literal or named rule at its start. An unfinished "sq", "." or "1e" must
+// fail at its end, so "sqrt" is matched letter by letter and Number has no display name.
 Primary
   = Number
-  / ("sqrt" / "√") _ "(" _ sum:Sum _ ")" { return call("sqrt", sum); }
+  / ("s" "q" "r" "t" / "√") _ "(" _ sum:Sum _ ")" { return call("sqrt", sum); }
   / "(" _ sum:Sum _ ")" { return sum; }
 
-Number "number"
+Number
   = ([0-9]+ ("." [0-9]*)? / "." [0-9]+) ([eE] [+-]? [0-9]+)? { return number(text()); }
 
 _ "whitespace" = [ \t]*
@@ -295,6 +302,7 @@ more input. `parse()` tells them apart by position: an error at the very end mea
 - Adds missing `)` and shows them: `√(9` becomes `√(9)`.
 - Does nothing on an empty or unfinished expression, such as `2+` or `2×(3+`.
 - Shows `INVALID_EXPRESSION` for a real error, such as `10%3`.
+- Holding `=` or Enter counts as one press.
 
 **After `=`**
 
@@ -302,7 +310,7 @@ more input. `parse()` tells them apart by position: an error at the very end mea
 |---|---|
 | `result` | A digit, `.`, `(` or `√` starts a new expression. An operator, `%` or `±` continues from the exact result. `⌫` brings the expression back for editing |
 | `error` | Any key removes the error and continues the same expression |
-| `calculating` | Any key cancels the requests and continues editing |
+| `calculating` | Any key, `=` included, cancels the requests and continues editing |
 
 Continuing keeps the exact result behind the displayed one, so `1/3`, `=`, `×3` gives `1`. Changing a
 digit of the displayed result drops the exact value.
@@ -379,29 +387,29 @@ Test first within every phase. Commit when a phase's done condition holds.
       promise and a hand-edited generated parser each fail with a message naming the fix.
 
 ### Phase 1: Domain
-- [ ] `Number` parsing and formatting, including plain and exponent notation
-- [ ] Seven operations, with their error cases from section 3
-- [ ] **Done when:** the domain tests cover every 422 code, including `0^-1`.
+- [x] `Number` parsing and formatting, including plain and exponent notation
+- [x] Seven operations, with their error cases from section 3
+- [x] **Done when:** the domain tests cover every 422 code, including `0^-1`.
 
 ### Phase 2: Service and transport
-- [ ] `contract/operation-cases.json` with valid and invalid rows for every operation
-- [ ] `Calculate` with the operation table, passing every contract row
-- [ ] Routes, request limits, error mapping, `/healthz`, graceful shutdown
-- [ ] Unknown paths and wrong methods return the JSON error shape, not plain text
-- [ ] **Done when:** every row of the error table has an `httptest` case, except `INTERNAL`, which
+- [x] `contract/operation-cases.json` with valid and invalid rows for every operation
+- [x] `Calculate` with the operation table, passing every contract row
+- [x] Routes, request limits, error mapping, `/healthz`, graceful shutdown
+- [x] Unknown paths and wrong methods return the JSON error shape, not plain text
+- [x] **Done when:** every row of the error table has an `httptest` case, except `INTERNAL`, which
       uses a failing stub service.
 
 ### Phase 3: Expression
-- [ ] Full grammar in place of the Phase 0 seed, `returnTypes` in `peggy.config.mjs`, `parse()`
-- [ ] `validateOperation()`, tested against `contract/operation-cases.json`
-- [ ] `evaluate()` and the operations client, with the timeout and cancelling
-- [ ] **Done when:** every input in section 1 has a parse test, every contract row passes, and 200
+- [x] Full grammar in place of the Phase 0 seed, `returnTypes` in `peggy.config.mjs`, `parse()`
+- [x] `validateOperation()`, tested against `contract/operation-cases.json`
+- [x] `evaluate()` and the operations client, with the timeout and cancelling
+- [x] **Done when:** every input in section 1 has a parse test, every contract row passes, and 200
       nested parentheses parse in under 100 ms.
 
 ### Phase 4: UI
-- [ ] Reducer covering every rule in section 5.3, then the hook, then components
-- [ ] Layout, responsive styles, accessibility
-- [ ] **Done when:** component tests pass, and the app has been checked by eye at 320, 390, 768
+- [x] Reducer covering every rule in section 5.3, then the hook, then components
+- [x] Layout, responsive styles, accessibility
+- [x] **Done when:** component tests pass, and the app has been checked by eye at 320, 390, 768
       and 1440 px and in landscape.
 
 ### Phase 5: E2E and Docker
