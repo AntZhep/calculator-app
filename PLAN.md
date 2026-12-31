@@ -421,11 +421,11 @@ Test first within every phase. Commit when a phase's done condition holds.
       `2+3*4` in a browser.
 
 ### Phase 6: Documentation
-- [ ] README: install and run (Docker and local), API usage with `curl`, a summary of the decisions
+- [x] README: install and run (Docker and local), API usage with `curl`, a summary of the decisions
       with links to `docs/adr/`, assumptions
-- [ ] README limits: `2+*3` can only be entered by pasting, `INVALID_EXPRESSION` never comes from the
+- [x] README limits: `2+*3` can only be entered by pasting, `INVALID_EXPRESSION` never comes from the
       API, `±` has no keyboard shortcut, `1/3*3-1` is not exactly `0`
-- [ ] **Done when:** every README command has been run from a fresh clone.
+- [x] **Done when:** every README command has been run from a fresh clone.
 
 ## 8. Out of scope
 
