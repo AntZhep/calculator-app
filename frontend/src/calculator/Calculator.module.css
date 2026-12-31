@@ -106,13 +106,11 @@
 }
 
 .key[data-kind="function"] {
-  background: #a5a5a5;
-  color: #000;
+  background: #5c5c5e;
 }
 
 .key[data-kind="operator"] {
   background: #ff9f0a;
-  color: #000;
 }
 
 .key:active {

@@ -331,8 +331,8 @@ limit is refused with `INVALID_EXPRESSION`.
   ±     0     .     =
 ```
 
-- Black background, round keys, orange operators, light grey function keys, large right-aligned
-  result that shrinks to fit. System font stack. Styled after iOS, with no Apple assets.
+- Black background, round keys with white symbols, orange operators, grey function keys, large
+  right-aligned result that shrinks to fit. System font stack. Styled after iOS, with no Apple assets.
 - The expression is plain text, not an `<input>`: it cannot be edited in the middle and never opens
   the on-screen keyboard. A long expression stays scrolled to its right end.
 - Enter and `=` calculate, Backspace deletes, Escape clears. Enter calculates even when a key has
