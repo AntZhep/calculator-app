@@ -3,6 +3,7 @@ package transport
 import (
 	"encoding/json/v2"
 	"errors"
+	"io/fs"
 	"net/http"
 
 	"calculator/internal/domain"
@@ -19,7 +20,8 @@ type calculateResponse struct {
 	Result string `json:"result"`
 }
 
-func newHandler(calculator Calculator) http.Handler {
+// newHandler serves only the API when static is nil.
+func newHandler(calculator Calculator, static fs.FS) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/v1/operations/{operation}", calculate(calculator))
 	mux.HandleFunc("/api/v1/operations/{operation}", methodNotAllowed("POST"))
@@ -27,9 +29,12 @@ func newHandler(calculator Calculator) http.Handler {
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("/healthz", methodNotAllowed("GET, HEAD"))
-	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
-		writeError(w, &domain.Error{Code: domain.CodeNotFound, Message: "Path not found"})
-	})
+	if static == nil {
+		mux.HandleFunc("/", pathNotFound)
+		return mux
+	}
+	mux.HandleFunc("/api/", pathNotFound)
+	mux.HandleFunc("/", serveStatic(static))
 	return mux
 }
 

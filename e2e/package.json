@@ -1,0 +1,16 @@
+{
+  "name": "calculator-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "check:types": "../frontend/node_modules/.bin/tsc",
+    "check:lint": "OXLINT_TSGOLINT_PATH=../frontend/node_modules/.bin/tsgolint ../frontend/node_modules/.bin/oxlint -c ../frontend/.oxlintrc.json",
+    "check:format": "../frontend/node_modules/.bin/oxfmt -c ../frontend/.oxfmtrc.json --check .",
+    "check:dead-code": "../frontend/node_modules/.bin/knip",
+    "format": "../frontend/node_modules/.bin/oxfmt -c ../frontend/.oxfmtrc.json ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

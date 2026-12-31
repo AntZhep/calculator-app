@@ -39,7 +39,7 @@ func TestCancellingFinishesRunningRequests(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	stopped := make(chan error, 1)
-	go func() { stopped <- serve(ctx, listener, newServer(newHandler(calculator))) }()
+	go func() { stopped <- serve(ctx, listener, newServer(newHandler(calculator, nil))) }()
 
 	type reply struct {
 		body string
@@ -95,7 +95,7 @@ func TestRunReportsAnAddressInUse(t *testing.T) {
 	}
 	defer func() { _ = listener.Close() }()
 
-	if err := Run(t.Context(), listener.Addr().String(), returning("3", nil)); err == nil {
+	if err := Run(t.Context(), listener.Addr().String(), returning("3", nil), ""); err == nil {
 		t.Error("Run returned nil, want an error")
 	}
 }

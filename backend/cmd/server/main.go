@@ -19,7 +19,7 @@ func main() {
 	defer stop()
 
 	slog.Info("starting server", "address", address)
-	if err := transport.Run(ctx, address, service.Calculator{}); err != nil {
+	if err := transport.Run(ctx, address, service.Calculator{}, os.Getenv("STATIC_DIR")); err != nil {
 		slog.Error("server stopped", "error", err)
 		os.Exit(1)
 	}

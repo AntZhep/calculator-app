@@ -143,8 +143,8 @@ valid, `10e300` is not. Zero follows the same rule, so `0e301` is not valid.
 |---|---|---|
 | `INVALID_REQUEST` | 400 | Malformed JSON, unknown field, wrong type, body over 4 KiB |
 | `INVALID_OPERAND` | 400 | Operand is not a valid number or its exponent is beyond ±300, or the count is wrong |
-| `NOT_FOUND` | 404 | Unknown operation or path under `/api/` |
-| `METHOD_NOT_ALLOWED` | 405 | Not a `POST` |
+| `NOT_FOUND` | 404 | Unknown operation, path or static file |
+| `METHOD_NOT_ALLOWED` | 405 | Wrong method for the path, such as `GET` on an operation or `POST` on a page |
 | `DIVISION_BY_ZERO` | 422 | `10/0`, `0/0` |
 | `NEGATIVE_SQRT` | 422 | `sqrt(-9)` |
 | `UNDEFINED_RESULT` | 422 | `0^0`, `0^-1`, `(-8)^0.5` |
@@ -162,7 +162,7 @@ Frontend-only codes: `INVALID_EXPRESSION` (with a position) and `NETWORK_ERROR`.
   operation in one table, checks the operand count, parses operands, runs the domain function.
 - **transport:** decodes and limits the request, calls the service through a small interface, maps
   error codes to statuses in one place. It also serves static files, sets server timeouts and
-  shuts down gracefully.
+  shuts down gracefully. `STATIC_DIR` names the built frontend; without it only the API is served.
 
 Adding an operation means one domain function, one row in the service table and tests.
 
@@ -413,11 +413,11 @@ Test first within every phase. Commit when a phase's done condition holds.
       and 1440 px and in landscape.
 
 ### Phase 5: E2E and Docker
-- [ ] Playwright in Chromium, desktop and phone size, covering section 1; pasting on desktop only
-- [ ] API cases that send `10/0`, `sqrt(-9)`, `0^0` and malformed operands straight to the backend
-- [ ] `9^99999` in the UI, which proves a backend error reaches the user
-- [ ] Static file serving, then the multi-stage Dockerfile running as non-root
-- [ ] **Done when:** `make e2e` passes, and `docker run --rm -p 8080:8080 $(docker build -q .)` answers
+- [x] Playwright in Chromium, desktop and phone size, covering section 1; pasting on desktop only
+- [x] API cases that send `10/0`, `sqrt(-9)`, `0^0` and malformed operands straight to the backend
+- [x] `9^99999` in the UI, which proves a backend error reaches the user
+- [x] Static file serving, then the multi-stage Dockerfile running as non-root
+- [x] **Done when:** `make e2e` passes, and `docker run --rm -p 8080:8080 $(docker build -q .)` answers
       `2+3*4` in a browser.
 
 ### Phase 6: Documentation

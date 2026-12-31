@@ -29,7 +29,7 @@ func send(calculator Calculator, method, path, body string) *httptest.ResponseRe
 	request := httptest.NewRequest(method, path, strings.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")
 	response := httptest.NewRecorder()
-	newHandler(calculator).ServeHTTP(response, request)
+	newHandler(calculator, nil).ServeHTTP(response, request)
 	return response
 }
 

@@ -9,13 +9,13 @@ phase checklist. Read the section you are working on, and tick its boxes as you 
 
 ## Commands
 
-Run from the repo root. `make e2e` and `make docker` fail with a notice until Phase 5 of `PLAN.md`.
+Run from the repo root.
 
 | Command | What it does |
 |---|---|
-| `make install` | Installs frontend dependencies from the lockfile |
+| `make install` | Installs frontend and e2e dependencies from the lockfiles |
 | `make dev` | API on :8080, Vite on :5173 with `/api` proxied to it |
-| `make check` | Format, lint, types, dead code, generated parser, both stacks. Reports every failure in one run |
+| `make check` | Format, lint, types, dead code, generated parser, for both stacks and `e2e/`. Reports every failure in one run |
 | `make test` | Go tests with `-race`, plus Vitest |
 | `make test-guards` | Plants violations in a copy and proves `make check` rejects each. Run it after changing a lint, type or check config |
 | `make e2e` | Builds the app, then runs Playwright against the real Go binary |

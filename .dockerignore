@@ -1,0 +1,8 @@
+*
+!backend
+!frontend
+**/node_modules
+**/dist
+**/bin
+**/.env*
+**/*.log

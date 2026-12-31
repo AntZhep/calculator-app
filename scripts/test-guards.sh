@@ -13,6 +13,7 @@ copy_repo() {
   (cd "$root" && git ls-files --cached --others --exclude-standard -z |
     tar --null --files-from=- --create) | tar --extract --directory="$work/$1"
   ln -s "$root/frontend/node_modules" "$work/$1/frontend/node_modules"
+  ln -s "$root/e2e/node_modules" "$work/$1/e2e/node_modules"
 }
 
 plant_violations() {
@@ -37,6 +38,9 @@ load();
 TS
   printf 'const names: string[] = [];\nexport const first: string = names[0];\n' >"$frontend/plantedIndex.ts"
   printf 'export const planted   = 1\n' >"$frontend/plantedFormat.ts"
+  cp "$frontend/planted.ts" "$work/planted/e2e/planted.ts"
+  cp "$frontend/plantedIndex.ts" "$work/planted/e2e/plantedIndex.ts"
+  cp "$frontend/plantedFormat.ts" "$work/planted/e2e/plantedFormat.ts"
   printf '// edited by hand\n' >>"$frontend/expression/expression.gen.js"
 }
 
@@ -82,6 +86,10 @@ expect_report "a floating promise" check-lint "typescript(no-floating-promises)"
 expect_report "an unchecked array index" check-types "plantedIndex.ts(2,14): error TS2322"
 expect_report "unformatted TypeScript" check-format "Format issues found in above 1 files"
 expect_report "an unused file" check-dead-code "Unused files"
+expect_report "a floating promise in e2e" check-e2e-lint "typescript(no-floating-promises)"
+expect_report "an unchecked array index in e2e" check-e2e-types "plantedIndex.ts(2,14): error TS2322"
+expect_report "unformatted TypeScript in e2e" check-e2e-format "Format issues found in above 1 files"
+expect_report "an unused file in e2e" check-e2e-dead-code "Unused files"
 expect_report "a hand-edited parser" check-parser "run: make generate"
 
 if [ "$failures" -gt 0 ]; then
