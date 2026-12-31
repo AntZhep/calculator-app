@@ -1,11 +1,12 @@
 .DEFAULT_GOAL := help
 FRONTEND := bun run --silent --cwd frontend
+IMAGE := calculator
 E2E := bun run --silent --cwd e2e
 
 CHECKS := check-go check-go-mod check-types check-lint check-format check-dead-code check-parser \
 	check-e2e-types check-e2e-lint check-e2e-format check-e2e-dead-code
 
-.PHONY: help install dev dev-api dev-web check $(CHECKS) test test-go test-web test-guards e2e build generate docker
+.PHONY: help install dev dev-api dev-web check $(CHECKS) test test-go test-web test-guards e2e build generate docker-build docker
 
 help: ## List the commands
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -67,5 +68,8 @@ build:
 generate: ## Rebuild the parser from expression.peggy
 	$(FRONTEND) generate
 
-docker: ## Build and run the image on :8080
-	image=$$(docker build -q .) && docker run --rm -p 8080:8080 "$$image"
+docker-build:
+	docker build --tag $(IMAGE) .
+
+docker: docker-build ## Build and run the image on :8080
+	docker run --rm --publish 8080:8080 $(IMAGE)

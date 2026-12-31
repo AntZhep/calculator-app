@@ -5,13 +5,13 @@ The frontend parses the expression and calls the API once for each arithmetic op
 
 ## Run with Docker
 
-Needs only Docker. From the repo root:
+Needs Docker and GNU Make. From the repo root:
 
 ```sh
-docker run --rm -p 8080:8080 $(docker build -q .)
+make docker
 ```
 
-Open <http://localhost:8080>. The first build takes a while and prints nothing until it is done.
+Open <http://localhost:8080>. The first build takes a while. Press Ctrl+C to stop the server.
 
 ## Run locally
 
