@@ -34,6 +34,25 @@ does not prove an expression evaluates correctly: only `make e2e` runs parser an
 Fix a bug by first reproducing it in a test. Use table-driven tests in Go. Assert on results
 and error codes, not on message wording or mock internals.
 
+## Workflow: review after each feature
+
+Once a feature is done (see Commands), start a subagent to review it. This is a standing request
+to use the Agent tool; do not ask first. Tell the subagent which changes belong to the feature
+and that this is review 1 of 2. The subagent:
+
+1. Runs the `/code-review` skill on the feature's changes.
+2. Rates each finding Low, Medium, High or Critical. Medium means wrong behavior in a realistic
+   case, or a broken rule from this file; style and naming nits are Low.
+3. If nothing is Medium or higher, stops and reports.
+4. Otherwise fixes every finding rated Medium or higher, following the TDD workflow, and gets the
+   checks passing again.
+5. After review 1, starts a new subagent that repeats these steps as review 2 of 2. If it cannot
+   start one, it reports back and the main agent starts review 2.
+
+**At most 2 reviews per feature.** Review 2 still fixes what it finds, but never starts a third.
+Fixes made during review are not a new feature and do not restart the count. The final report to
+the user lists what was fixed and every finding left open, Low ones included.
+
 ## Architecture
 
 ```
