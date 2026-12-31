@@ -322,3 +322,50 @@ command that runs the parser and the API together, on desktop and phone screen s
 
 `make help` lists the other commands. [PLAN.md](PLAN.md) holds the full specification, including every
 input rule and the test strategy, and [GLOSSARY.md](GLOSSARY.md) defines the terms used in the code.
+
+### Test coverage
+
+Measured on 31 December 2026 with `go test` and Vitest. Playwright runs are not counted, and neither is
+the generated parser.
+
+| Backend package | Statements |
+|---|---|
+| `internal/domain` | 96.7% (58 of 60) |
+| `internal/service` | 100% (19 of 19) |
+| `internal/transport` | 95.7% (89 of 93) |
+| `cmd/server` | 0% (0 of 6) |
+| **Total** | **93.3% (166 of 178)** |
+
+| Frontend folder | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|
+| `src/api` | 100% | 100% | 100% | 100% |
+| `src/expression` | 98.5% | 98.1% | 100% | 98.5% |
+| `src/calculator` | 98.6% | 97.5% | 100% | 98.5% |
+| `src` (`main.tsx`, `App.tsx`) | 28.6% | 0% | 100% | 28.6% |
+| **Total** | **97.2%** | **97.0%** | **100%** | **97.0%** |
+
+What the unit tests leave out:
+
+- **The entry points**, `cmd/server/main.go` and `main.tsx`, and the line where the backend's `Run()`
+  starts serving. They only connect the parts, and `make e2e` runs all of them.
+- **Server failures**: the server stops unexpectedly, a shutdown times out or a response cannot be
+  written.
+- **Fallback branches**, such as an unexpected error from `apd` or from the generated parser.
+
+To measure the backend again:
+
+```sh
+cd backend
+go test -count=1 -coverpkg=./... -coverprofile=/tmp/calculator.cov ./...
+go tool cover -func=/tmp/calculator.cov
+```
+
+For the frontend, Vitest needs a coverage package that is not a dependency of the project. `--no-save`
+installs it without changing `package.json` or the lockfile:
+
+```sh
+cd frontend
+bun add --no-save @vitest/coverage-v8@5.1.2
+bunx vitest run --coverage --coverage.include='src/**/*.{ts,tsx}' \
+  --coverage.exclude='src/**/*.{gen,test,testing}.*'
+```
